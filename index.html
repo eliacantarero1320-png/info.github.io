@@ -1,157 +1,525 @@
-/* --------------------
-   Estilos Generales
-   -------------------- */
-body {
-    font-family: 'Poppins', sans-serif;
-    line-height: 1.6;
-    margin: 0;
-    padding: 0;
-    background-color: #f4f7f9; /* Fondo claro */
-    color: #333;
-}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aula Mágica - Blog Educativo</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuración para usar la fuente Inter y clases personalizadas -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos base para un aspecto limpio y moderno */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f3ff; /* Un color de fondo muy suave */
+        }
+        /* Animación de pulso para el icono de estrella */
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        .animate-pulse-custom {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
 
-.container {
-    width: 90%;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 20px 0;
-}
+        /* Estilo para listas sin viñetas de disco */
+        .list-disc-custom li::marker {
+            content: '• ';
+            color: #6d28d9; /* Púrpura */
+        }
+    </style>
+</head>
+<body>
 
-/* --------------------
-   Encabezado (Header)
-   -------------------- */
-header {
-    background-color: #007bff; /* Azul vibrante */
-    color: white;
-    padding: 40px 0;
-    text-align: center;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
+<div id="app" class="min-h-screen p-4 sm:p-6">
+    <!-- El contenido de la aplicación será inyectado aquí por JavaScript -->
+</div>
 
-header h1 {
-    margin: 0;
-    font-size: 2.5em;
-    font-weight: 700;
-}
+<script>
+    // --- 1. CONFIGURACIÓN E INICIALIZACIÓN ---
+    let currentPage = 'home';
+    const appContainer = document.getElementById('app');
 
-.subtitle {
-    font-size: 1.2em;
-    font-weight: 400;
-    margin-top: 10px;
-    opacity: 0.9;
-}
+    // Mapeo simple de iconos de Lucide-React a sus SVG Paths
+    // Esto asegura que podemos usar los mismos iconos sin React.
+    const icons = {
+        Home: 'M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10',
+        Calendar: 'M8 2v4M16 2v4M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10',
+        BookOpen: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+        Users: 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M12.5 7.5A4.5 4.5 0 0 1 17 3a4.5 4.5 0 0 1 4.5 4.5A4.5 4.5 0 0 1 17 12a4.5 4.5 0 0 1-4.5-4.5zM10 7a4 4 0 0 0-4-4H2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4',
+        Clock: 'M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41M12 8v4l3 3',
+        CheckCircle: 'M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3',
+        Star: 'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14l-5-4.87 6.91-1.01L12 2z',
+        Lightbulb: 'M9 18h6M12 2a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4h4zM12 18v4M6 18H4M18 18h2',
+        Award: 'M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14l-5-4.87 6.91-1.01L12 2z',
+        Target: 'M12 12h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z'
+    };
 
-/* --------------------
-   Contenido del Blog
-   -------------------- */
-.blog-post {
-    background-color: white;
-    padding: 40px;
-    border-radius: 10px;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
-    margin-top: -30px; /* Eleva el contenido sobre el fondo */
-    position: relative;
-}
-
-.section-title {
-    color: #007bff;
-    border-bottom: 3px solid #007bff;
-    padding-bottom: 10px;
-    margin-top: 30px;
-    font-size: 1.8em;
-    font-weight: 600;
-}
-
-.subsection-title {
-    color: #333;
-    font-size: 1.4em;
-    margin-top: 25px;
-}
-
-p {
-    margin-bottom: 20px;
-    text-align: justify;
-}
-
-/* Lista de Puntos Clave */
-ul {
-    list-style: none;
-    padding: 0;
-    margin-bottom: 25px;
-}
-
-ul li {
-    background: #e9f5ff; /* Fondo sutil para los puntos */
-    margin-bottom: 8px;
-    padding: 10px 15px;
-    border-left: 5px solid #007bff;
-    border-radius: 4px;
-    transition: background-color 0.3s;
-}
-
-ul li:hover {
-    background-color: #d8ecff;
-}
-
-/* --------------------
-   Tarjetas (Cards)
-   -------------------- */
-.card-grid {
-    display: flex;
-    gap: 20px;
-    margin: 25px 0;
-    flex-wrap: wrap; /* Para hacerlo responsivo */
-}
-
-.card {
-    flex: 1;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    min-width: 250px;
-}
-
-.card h4 {
-    margin-top: 0;
-    font-size: 1.2em;
-    font-weight: 700;
-}
-
-.opportunity {
-    background-color: #d4edda; /* Verde para oportunidad */
-    border-left: 5px solid #155724;
-}
-
-.challenge {
-    background-color: #f8d7da; /* Rojo/Rosa para desafío */
-    border-left: 5px solid #721c24;
-}
-
-/* --------------------
-   Pie de Página (Footer)
-   -------------------- */
-footer {
-    text-align: center;
-    padding: 20px 0;
-    background-color: #333;
-    color: #ccc;
-    font-size: 0.9em;
-    margin-top: 30px;
-}
-
-/* --------------------
-   Responsividad (Móviles)
-   -------------------- */
-@media (max-width: 600px) {
-    header h1 {
-        font-size: 1.8em;
+    /** Genera el SVG del icono */
+    function getIconSvg(name, size = 24, className = '') {
+        const d = icons[name];
+        if (!d) return '';
+        return `
+            <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${className}">
+                <path d="${d}"/>
+            </svg>
+        `;
     }
 
-    .blog-post {
-        padding: 20px;
+    /** Componente/Función para el botón de navegación */
+    function NavButton(page, iconName, label) {
+        const isActive = currentPage === page;
+        const baseClasses = 'flex items-center gap-2 px-4 py-2 rounded-lg transition-all text-sm font-semibold';
+        const activeClasses = 'bg-purple-600 text-white shadow-lg shadow-purple-400/50';
+        const inactiveClasses = 'bg-white text-purple-600 hover:bg-purple-50 hover:shadow-md';
+        const classes = isActive ? `${baseClasses} ${activeClasses}` : `${baseClasses} ${inactiveClasses}`;
+
+        return `
+            <button data-page="${page}" class="${classes}">
+                ${getIconSvg(iconName, 20)}
+                <span>${label}</span>
+            </button>
+        `;
     }
-    
-    .card-grid {
-        flex-direction: column;
+
+    // --- 2. FUNCIONES DE CONTENIDO DE PÁGINA (MIMETIZANDO COMPONENTES) ---
+
+    function HomePage() {
+        return `
+            <div class="space-y-8">
+                <!-- Banner principal -->
+                <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl p-8 text-white shadow-xl">
+                    <div class="flex items-center gap-4 mb-4">
+                        ${getIconSvg('Star', 48, 'animate-pulse-custom')}
+                        <h1 class="text-4xl font-bold">¡Bienvenidos al Aula Mágica!</h1>
+                    </div>
+                    <p class="text-xl opacity-90">
+                        Un espacio donde aprender es una aventura emocionante
+                    </p>
+                </div>
+
+                <!-- Tarjetas de valores -->
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-yellow-100 rounded-2xl p-6 border-4 border-yellow-300 transition-transform hover:scale-[1.02] duration-300 ease-in-out">
+                        ${getIconSvg('Lightbulb', 40, 'text-yellow-600 mb-3')}
+                        <h3 class="text-xl font-bold text-yellow-800 mb-2">Aprende Jugando</h3>
+                        <p class="text-yellow-700">Descubre conocimientos nuevos de forma divertida</p>
+                    </div>
+
+                    <div class="bg-blue-100 rounded-2xl p-6 border-4 border-blue-300 transition-transform hover:scale-[1.02] duration-300 ease-in-out">
+                        ${getIconSvg('Users', 40, 'text-blue-600 mb-3')}
+                        <h3 class="text-xl font-bold text-blue-800 mb-2">Trabaja en Equipo</h3>
+                        <p class="text-blue-700">Colabora con tus compañeros en proyectos increíbles</p>
+                    </div>
+
+                    <div class="bg-green-100 rounded-2xl p-6 border-4 border-green-300 transition-transform hover:scale-[1.02] duration-300 ease-in-out">
+                        ${getIconSvg('Award', 40, 'text-green-600 mb-3')}
+                        <h3 class="text-xl font-bold text-green-800 mb-2">Alcanza tus Metas</h3>
+                        <p class="text-green-700">Celebra cada logro en tu camino de aprendizaje</p>
+                    </div>
+                </div>
+
+                <!-- Sección de Contenido -->
+                <div class="bg-white rounded-2xl p-8 shadow-lg border-4 border-purple-200">
+                    <h2 class="text-3xl font-bold text-purple-800 mb-6 flex items-center gap-3">
+                        ${getIconSvg('BookOpen', 32)}
+                        ¿Qué encontrarás aquí?
+                    </h2>
+                    <ul class="space-y-3 text-lg text-gray-700">
+                        <li class="flex items-center gap-3">
+                            ${getIconSvg('CheckCircle', 24, 'text-green-500')}
+                            Planificaciones de clase completas y detalladas
+                        </li>
+                        <li class="flex items-center gap-3">
+                            ${getIconSvg('CheckCircle', 24, 'text-green-500')}
+                            Actividades interactivas y dinámicas
+                        </li>
+                        <li class="flex items-center gap-3">
+                            ${getIconSvg('CheckCircle', 24, 'text-green-500')}
+                            Recursos educativos creativos
+                        </li>
+                        <li class="flex items-center gap-3">
+                            ${getIconSvg('CheckCircle', 24, 'text-green-500')}
+                            Estrategias de evaluación efectivas
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        `;
     }
-}
+
+    function PlanningPage() {
+        return `
+            <div class="space-y-6">
+                <!-- Banner de Planificación -->
+                <div class="bg-gradient-to-r from-blue-500 to-cyan-500 rounded-3xl p-6 text-white shadow-xl">
+                    <h1 class="text-3xl font-bold flex items-center gap-3">
+                        ${getIconSvg('Calendar', 36)}
+                        Planificación de Clase Completa
+                    </h1>
+                    <p class="text-lg mt-2 opacity-90">Tema: Los Ecosistemas y la Biodiversidad</p>
+                </div>
+
+                <!-- Información General -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-8 border-purple-500">
+                    <h2 class="text-2xl font-bold text-purple-800 mb-4 flex items-center gap-2">
+                        ${getIconSvg('Target', 28)}
+                        Información General
+                    </h2>
+                    <div class="grid sm:grid-cols-2 gap-4 text-gray-700">
+                        <div class="bg-purple-50 p-4 rounded-xl">
+                            <p class="font-semibold text-purple-800">Grado:</p>
+                            <p class="text-lg">5º Primaria</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-xl">
+                            <p class="font-semibold text-purple-800">Asignatura:</p>
+                            <p class="text-lg">Ciencias Naturales</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-xl">
+                            <p class="font-semibold text-purple-800">Duración:</p>
+                            <p class="text-lg">90 minutos</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-xl">
+                            <p class="font-semibold text-purple-800">Modalidad:</p>
+                            <p class="text-lg">Presencial</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Objetivos de Aprendizaje -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-8 border-green-500">
+                    <h2 class="text-2xl font-bold text-green-800 mb-4">📚 Objetivos de Aprendizaje</h2>
+                    <div class="space-y-3">
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <p class="font-semibold text-green-800 mb-2">Objetivo General:</p>
+                            <p class="text-gray-700">Comprender la importancia de los ecosistemas y la biodiversidad para el equilibrio natural de nuestro planeta.</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <p class="font-semibold text-green-800 mb-2">Objetivos Específicos:</p>
+                            <ul class="list-disc list-inside space-y-2 text-gray-700 ml-4">
+                                <li>Identificar los componentes bióticos y abióticos de un ecosistema</li>
+                                <li>Reconocer diferentes tipos de ecosistemas</li>
+                                <li>Valorar la importancia de la biodiversidad</li>
+                                <li>Proponer acciones para proteger los ecosistemas</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competencias a Desarrollar -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-8 border-blue-500">
+                    <h2 class="text-2xl font-bold text-blue-800 mb-4">🎯 Competencias a Desarrollar</h2>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-xl">
+                            <p class="font-bold text-blue-800">✓ Pensamiento Científico</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-xl">
+                            <p class="font-bold text-blue-800">✓ Trabajo Colaborativo</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-xl">
+                            <p class="font-bold text-blue-800">✓ Conciencia Ambiental</p>
+                        </div>
+                        <div class="bg-blue-50 p-4 rounded-xl">
+                            <p class="font-bold text-blue-800">✓ Comunicación Efectiva</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function ActivitiesPage() {
+        return `
+            <div class="space-y-6">
+                <!-- Banner de Actividades -->
+                <div class="bg-gradient-to-r from-orange-500 to-red-500 rounded-3xl p-6 text-white shadow-xl">
+                    <h1 class="text-3xl font-bold flex items-center gap-3">
+                        ${getIconSvg('Clock', 36)}
+                        Desarrollo de la Clase
+                    </h1>
+                </div>
+
+                <!-- Inicio -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-8 border-yellow-500">
+                    <h2 class="text-2xl font-bold text-yellow-800 mb-4">🌅 Inicio (20 minutos)</h2>
+                    <div class="space-y-4">
+                        <div class="bg-yellow-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-yellow-800 mb-2">1. Activación de Conocimientos Previos</h3>
+                            <p class="text-gray-700 mb-3">Pregunta motivadora: "¿Qué seres vivos conocen que vivan en el bosque?"</p>
+                            <p class="text-gray-600 italic text-sm">Los estudiantes comparten experiencias y observaciones sobre la naturaleza.</p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-yellow-800 mb-2">2. Video Introductorio</h3>
+                            <p class="text-gray-700">Proyección de un video corto sobre diferentes ecosistemas del mundo (5 min).</p>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-yellow-800 mb-2">3. Presentación del Tema</h3>
+                            <p class="text-gray-700">Explicación de los objetivos de la clase y la importancia del tema.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desarrollo -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-8 border-pink-500">
+                    <h2 class="text-2xl font-bold text-pink-800 mb-4">🌟 Desarrollo (50 minutos)</h2>
+                    <div class="space-y-4">
+                        <div class="bg-pink-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-pink-800 mb-2">Actividad 1: Exploración Teórica (15 min)</h3>
+                            <p class="text-gray-700 mb-2">Explicación interactiva con apoyo visual:</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-600 ml-4">
+                                <li>¿Qué es un ecosistema?</li>
+                                <li>Componentes bióticos (seres vivos) y abióticos (no vivos)</li>
+                                <li>Tipos de ecosistemas: terrestres y acuáticos</li>
+                                <li>Cadenas alimenticias</li>
+                            </ul>
+                        </div>
+                        <div class="bg-pink-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-pink-800 mb-2">Actividad 2: Trabajo en Grupos (20 min)</h3>
+                            <p class="text-gray-700 mb-2">Los estudiantes se organizan en equipos de 4-5 personas.</p>
+                            <p class="text-gray-700 mb-2"><span class="font-semibold">Tarea:</span> Crear un mapa mental de un ecosistema asignado</p>
+                            <ul class="list-disc list-inside space-y-1 text-gray-600 ml-4">
+                                <li>Grupo 1: Bosque tropical</li>
+                                <li>Grupo 2: Desierto</li>
+                                <li>Grupo 3: Océano</li>
+                                <li>Grupo 4: Sabana</li>
+                                <li>Grupo 5: Río</li>
+                            </ul>
+                            <p class="text-gray-600 mt-2 italic text-sm">Materiales: cartulinas, marcadores, imágenes, pegamento</p>
+                        </div>
+                        <div class="bg-pink-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-pink-800 mb-2">Actividad 3: Presentaciones (15 min)</h3>
+                            <p class="text-gray-700">Cada grupo presenta su mapa mental explicando los seres vivos, recursos naturales y características de su ecosistema.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cierre -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-8 border-green-500">
+                    <h2 class="text-2xl font-bold text-green-800 mb-4">🎓 Cierre (20 minutos)</h2>
+                    <div class="space-y-4">
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-green-800 mb-2">1. Reflexión Grupal</h3>
+                            <p class="text-gray-700">Discusión sobre: "¿Por qué es importante cuidar los ecosistemas?"</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-green-800 mb-2">2. Actividad de Síntesis</h3>
+                            <p class="text-gray-700">Juego rápido: "Verdadero o Falso" sobre conceptos aprendidos</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-green-800 mb-2">3. Tarea para Casa</h3>
+                            <p class="text-gray-700">Investigar una especie en peligro de extinción y escribir un párrafo sobre cómo podemos ayudar a protegerla.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function ResourcesPage() {
+        return `
+            <div class="space-y-6">
+                <!-- Banner de Recursos -->
+                <div class="bg-gradient-to-r from-teal-500 to-emerald-500 rounded-3xl p-6 text-white shadow-xl">
+                    <h1 class="text-3xl font-bold flex items-center gap-3">
+                        ${getIconSvg('BookOpen', 36)}
+                        Recursos y Evaluación
+                    </h1>
+                </div>
+
+                <!-- Materiales Necesarios -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-8 border-teal-500">
+                    <h2 class="text-2xl font-bold text-teal-800 mb-4">📦 Materiales Necesarios</h2>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div class="bg-teal-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-teal-800 mb-2">Materiales del Docente:</h3>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Proyector o pantalla</li>
+                                <li>Video educativo</li>
+                                <li>Presentación digital</li>
+                                <li>Imágenes de ecosistemas</li>
+                            </ul>
+                        </div>
+                        <div class="bg-teal-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-teal-800 mb-2">Materiales de Estudiantes:</h3>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Cartulinas de colores</li>
+                                <li>Marcadores</li>
+                                <li>Pegamento</li>
+                                <li>Tijeras</li>
+                                <li>Revistas/imágenes impresas</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Evaluación -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-8 border-purple-500">
+                    <h2 class="text-2xl font-bold text-purple-800 mb-4">✅ Evaluación</h2>
+                    <div class="space-y-4">
+                        <div class="bg-purple-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-purple-800 mb-3">Criterios de Evaluación:</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-start gap-3">
+                                    <div class="bg-purple-200 rounded-full p-2 text-purple-800 font-bold text-xs w-10 h-10 flex items-center justify-center">30%</div>
+                                    <div>
+                                        <p class="font-semibold text-gray-800">Participación en clase</p>
+                                        <p class="text-gray-600 text-sm">Aportes, preguntas, actitud colaborativa</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="bg-purple-200 rounded-full p-2 text-purple-800 font-bold text-xs w-10 h-10 flex items-center justify-center">40%</div>
+                                    <div>
+                                        <p class="font-semibold text-gray-800">Mapa mental grupal</p>
+                                        <p class="text-gray-600 text-sm">Creatividad, contenido, organización</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-3">
+                                    <div class="bg-purple-200 rounded-full p-2 text-purple-800 font-bold text-xs w-10 h-10 flex items-center justify-center">30%</div>
+                                    <div>
+                                        <p class="font-semibold text-gray-800">Tarea y comprensión</p>
+                                        <p class="text-gray-600 text-sm">Calidad de la investigación, reflexión personal</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-purple-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-purple-800 mb-2">Rúbrica de Evaluación del Mapa Mental:</h3>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm border-separate border-spacing-y-2">
+                                    <thead>
+                                        <tr class="bg-purple-200 rounded-lg">
+                                            <th class="p-2 text-left text-purple-900 rounded-l-lg">Criterio</th>
+                                            <th class="p-2 text-purple-900">Excelente (4)</th>
+                                            <th class="p-2 text-purple-900 rounded-r-lg">Bueno (3)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="bg-white border-b hover:bg-purple-100 transition-colors duration-200">
+                                            <td class="p-2 font-semibold">Contenido</td>
+                                            <td class="p-2">Incluye todos los elementos solicitados</td>
+                                            <td class="p-2">Incluye la mayoría de elementos</td>
+                                        </tr>
+                                        <tr class="bg-white border-b hover:bg-purple-100 transition-colors duration-200">
+                                            <td class="p-2 font-semibold">Creatividad</td>
+                                            <td class="p-2">Muy original y visualmente atractivo</td>
+                                            <td class="p-2">Presenta buenas ideas visuales</td>
+                                        </tr>
+                                        <tr class="bg-white hover:bg-purple-100 transition-colors duration-200">
+                                            <td class="p-2 font-semibold">Presentación</td>
+                                            <td class="p-2">Excelente exposición oral del grupo</td>
+                                            <td class="p-2">Buena explicación del trabajo</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Adaptaciones -->
+                <div class="bg-white rounded-2xl p-6 shadow-lg border-l-8 border-orange-500">
+                    <h2 class="text-2xl font-bold text-orange-800 mb-4">💡 Adaptaciones y Recomendaciones</h2>
+                    <div class="space-y-3">
+                        <div class="bg-orange-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-orange-800 mb-2">Para estudiantes con necesidades especiales:</h3>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Proporcionar imágenes y materiales de apoyo adicionales</li>
+                                <li>Permitir presentaciones en formato alternativo (oral, escrito, digital)</li>
+                                <li>Adaptar el tiempo según necesidades individuales</li>
+                            </ul>
+                        </div>
+                        <div class="bg-orange-50 p-4 rounded-xl">
+                            <h3 class="font-bold text-orange-800 mb-2">Extensiones posibles:</h3>
+                            <ul class="list-disc list-inside space-y-1 text-gray-700 ml-4">
+                                <li>Visita virtual a parques nacionales</li>
+                                <li>Proyecto de conservación escolar</li>
+                                <li>Crear un terrario en clase</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+
+    // --- 3. LÓGICA DE RENDERIZADO Y ESTADO ---
+
+    function renderApp() {
+        let contentHtml = '';
+        switch (currentPage) {
+            case 'home':
+                contentHtml = HomePage();
+                break;
+            case 'planning':
+                contentHtml = PlanningPage();
+                break;
+            case 'activities':
+                contentHtml = ActivitiesPage();
+                break;
+            case 'resources':
+                contentHtml = ResourcesPage();
+                break;
+            default:
+                contentHtml = HomePage();
+        }
+
+        appContainer.innerHTML = `
+            <div class="max-w-6xl mx-auto">
+                <!-- Navegación -->
+                <nav class="bg-white rounded-2xl shadow-xl p-4 mb-8 border-4 border-purple-300">
+                    <div id="nav-buttons" class="flex flex-wrap gap-3 justify-center">
+                        ${NavButton('home', 'Home', 'Inicio')}
+                        ${NavButton('planning', 'Calendar', 'Planificación')}
+                        ${NavButton('activities', 'Clock', 'Actividades')}
+                        ${NavButton('resources', 'BookOpen', 'Recursos')}
+                    </div>
+                </nav>
+
+                <!-- Contenido Principal -->
+                <main>
+                    ${contentHtml}
+                </main>
+
+                <!-- Footer -->
+                <footer class="mt-12 text-center bg-white rounded-2xl p-6 shadow-lg border-4 border-purple-200">
+                    <div class="flex items-center justify-center gap-2 mb-3">
+                        ${getIconSvg('Star', 24, 'text-yellow-500')}
+                        <p class="text-xl font-bold text-purple-800">¡Sigue explorando y aprendiendo!</p>
+                        ${getIconSvg('Star', 24, 'text-yellow-500')}
+                    </div>
+                    <p class="text-gray-600">Educación con amor y creatividad ❤️</p>
+                </footer>
+            </div>
+        `;
+
+        // Añadir listeners a los botones de navegación
+        document.getElementById('nav-buttons').querySelectorAll('button').forEach(button => {
+            button.addEventListener('click', (event) => {
+                const newPage = event.currentTarget.getAttribute('data-page');
+                if (newPage && newPage !== currentPage) {
+                    currentPage = newPage;
+                    renderApp(); // Re-renderizar la aplicación con el nuevo estado
+                }
+            });
+        });
+    }
+
+    // Ejecutar la aplicación al cargar la página
+    document.addEventListener('DOMContentLoaded', renderApp);
+</script>
+
+</body>
+</html>
